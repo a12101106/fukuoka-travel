@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登入｜福岡慢慢玩 🇯🇵</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f5ef;
+      font-family: sans-serif;
+      color: #555;
+    }
+
+    .login-card {
+      width: 85%;
+      max-width: 380px;
+      padding: 30px 24px;
+      text-align: center;
+      background: white;
+      border-radius: 22px;
+      box-shadow: 0 4px 20px #0000000d;
+    }
+
+    h2 {
+      color: #7899aa;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+    }
+
+    input {
+      border: 1px solid #ddd;
+    }
+
+    button {
+      border: none;
+      background: #b9d5e5;
+      color: #405766;
+      cursor: pointer;
+    }
+
+    #message {
+      font-size: 14px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-card">
+    <h2>福岡慢慢玩 🇯🇵</h2>
+    <p>輸入 Email，收取專屬登入連結 💌</p>
+
+    <input
+      id="login-email"
+      type="email"
+      placeholder="請輸入 Email"
+    >
+
+    <button id="login-button">發送登入連結</button>
+
+    <p id="message"></p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const button = document.getElementById("login-button");
+    const emailInput = document.getElementById("login-email");
+    const message = document.getElementById("message");
+
+    button.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+
+      if (!email) {
+        message.textContent = "請先輸入 Email 喔！";
+        return;
+      }
+
+      button.disabled = true;
+      message.textContent = "正在寄送登入連結⋯⋯";
+
+      const { error } = await supabaseClient.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: "https://a12101106.github.io/fukuoka-travel/"
+        }
+      });
+
+      if (error) {
+        message.textContent = "寄送失敗：" + error.message;
+      } else {
+        message.textContent = "登入連結已寄出！請到 Email 收信 💌";
+      }
+
+      button.disabled = false;
+    });
+  </script>
+
+</body>
+</html>
