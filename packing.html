@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行李清單｜福岡慢慢玩</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 16px;
+  background: #faf8f2; color: #596b78;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 650px; margin: auto; }
+header { text-align: center; margin: 20px 0 25px; }
+header h1 { font-size: 25px; }
+header p { color: #9aa8ad; font-size: 14px; }
+.back { display: inline-block; margin-bottom: 15px; color: #7896a5; text-decoration: none; }
+.card {
+  background: white; border: 1px solid #eee8dc;
+  border-radius: 18px; padding: 20px; margin-bottom: 16px;
+}
+.summary { background: #eaf2f5; text-align: center; }
+.amount { font-size: 27px; font-weight: bold; margin: 10px; }
+.progress { height: 9px; background: #dce5e8; border-radius: 20px; overflow: hidden; }
+#progressBar { height: 100%; width: 0; background: #91b4c4; transition: width .2s; }
+input, select {
+  width: 100%; padding: 13px; margin: 7px 0;
+  border: 1px solid #e5e0d7; border-radius: 10px;
+  background: white; color: #596b78; font-size: 15px;
+}
+button {
+  border: 0; border-radius: 12px; padding: 12px;
+  background: #91b4c4; color: white; font-size: 14px;
+}
+.add-btn { width: 100%; margin-top: 8px; }
+.category-title { margin: 18px 0 8px; font-size: 16px; }
+.item {
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid #eee; padding: 12px 0;
+}
+.item:last-child { border-bottom: 0; }
+.item input { width: 19px; height: 19px; margin: 0; accent-color: #91b4c4; }
+.item span { flex: 1; }
+.done span { color: #aab4b8; text-decoration: line-through; }
+.delete { background: #eee8df; color: #8b8175; padding: 8px 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← 返回旅遊首頁</a>
+
+<header>
+<h1>🧳 福岡行李清單</h1>
+<p>出發前一起確認，重要物品別忘記帶 ♡</p>
+</header>
+
+<div class="card summary">
+<div>行李準備進度</div>
+<div class="amount" id="progressText">0 / 0 項</div>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="progressHint">慢慢準備，不用緊張 ♡</p>
+</div>
+
+<div class="card">
+<h3>✿ 新增行李項目</h3>
+<input id="itemName" placeholder="例如：保暖外套、充電器">
+<select id="category">
+<option>👕 衣物</option>
+<option>🧴 保養／美妝</option>
+<option>🔌 電子用品</option>
+<option>📄 證件／重要物品</option>
+<option>💊 日常用品</option>
+<option>🎀 其他</option>
+</select>
+<button class="add-btn" onclick="addItem()">＋ 新增項目</button>
+</div>
+
+<div class="card">
+<h3>♡ 我的行李清單</h3>
+<div id="list"></div>
+</div>
+</div>
+
+<script>
+let items = [
+  {name:"護照",category:"📄 證件／重要物品",done:false},
+  {name:"身分證",category:"📄 證件／重要物品",done:false},
+  {name:"機票／訂房資料",category:"📄 證件／重要物品",done:false},
+  {name:"日幣／信用卡",category:"📄 證件／重要物品",done:false},
+  {name:"手機",category:"🔌 電子用品",done:false},
+  {name:"充電器",category:"🔌 電子用品",done:false},
+  {name:"行動電源",category:"🔌 電子用品",done:false},
+  {name:"轉接頭",category:"🔌 電子用品",done:false},
+  {name:"外套",category:"👕 衣物",done:false},
+  {name:"上衣／褲子",category:"👕 衣物",done:false},
+  {name:"內衣褲／襪子",category:"👕 衣物",done:false},
+  {name:"睡衣",category:"👕 衣物",done:false},
+  {name:"保養品",category:"🧴 保養／美妝",done:false},
+  {name:"化妝品",category:"🧴 保養／美妝",done:false},
+  {name:"卸妝用品",category:"🧴 保養／美妝",done:false},
+  {name:"牙刷／牙膏",category:"💊 日常用品",done:false},
+  {name:"常備藥品",category:"💊 日常用品",done:false}
+];
+
+function addItem() {
+  const name = document.getElementById("itemName").value.trim();
+  const category = document.getElementById("category").value;
+  if (!name) {
+    alert("請輸入物品名稱喔！");
+    return;
+  }
+  items.push({name,category,done:false});
+  document.getElementById("itemName").value = "";
+  render();
+}
+
+function toggleItem(index) {
+  items[index].done = !items[index].done;
+  render();
+}
+
+function deleteItem(index) {
+  items.splice(index,1);
+  render();
+}
+
+function render() {
+  const completed = items.filter(i => i.done).length;
+  const total = items.length;
+  document.getElementById("progressText").textContent = completed + " / " + total + " 項";
+  document.getElementById("progressBar").style.width =
+    (total ? completed / total * 100 : 0) + "%";
+  document.getElementById("progressHint").textContent =
+    total && completed === total ? "全部準備完成！旅途愉快 ♡" : "還有 " + (total-completed) + " 項待準備";
+
+  const categories = [...new Set(items.map(i => i.category))];
+  const list = document.getElementById("list");
+
+  if (!items.length) {
+    list.textContent = "目前沒有項目";
+    return;
+  }
+
+  list.innerHTML = categories.map(category => `
+    <div class="category-title">${category}</div>
+    ${items.map((item,index) => item.category === category ? `
+      <div class="item ${item.done ? "done" : ""}">
+        <input type="checkbox" ${item.done ? "checked" : ""}
+          onchange="toggleItem(${index})">
+        <span>${item.name}</span>
+        <button class="delete" onclick="deleteItem(${index})">刪除</button>
+      </div>
+    ` : "").join("")}
+  `).join("");
+}
+
+render();
+</script>
+</body>
+</html>
