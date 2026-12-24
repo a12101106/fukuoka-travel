@@ -422,20 +422,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
-<div id="auth-section" style="max-width:420px;margin:30px auto;padding:24px;text-align:center;background:#f8f5ef;border-radius:18px;">
-  <h2>福岡慢慢玩 🇯🇵</h2>
-  <p>輸入 Email，收取專屬登入連結</p>
-  <input
-    id="login-email"
-    type="email"
-    placeholder="請輸入 Email"
-    style="width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #ddd;"
-  >
-  <button id="login-button" style="padding:12px 24px;border:0;border-radius:10px;background:#b9d5e5;">
-    發送登入連結
-  </button>
-  <p id="auth-message"></p>
-</div>
   <script>
 document.addEventListener("DOMContentLoaded", async () => {
   const authSection = document.getElementById("auth-section");
@@ -446,7 +432,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("登入狀態讀取失敗：", error);
     return;
   }
-
   if (data.session) {
     authSection.style.display = "none";
 
