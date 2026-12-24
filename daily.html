@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日行程｜福岡慢慢玩</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7f0;color:#465963;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}
+header{background:#dceaf1;padding:25px 20px 22px;border-radius:0 0 27px 27px}
+.back{color:#718994;text-decoration:none;font-size:13px}
+h1{font-size:25px;margin:14px 0 5px}
+.sub{font-size:12px;color:#718994}
+main{max-width:650px;margin:auto;padding:20px 16px 45px}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:18px}
+.day-btn{border:0;background:#fffefa;border-radius:15px;padding:12px 5px;color:#687a81;font-size:13px}
+.day-btn span{display:block;font-size:11px;margin-top:5px;color:#9ba6a5}
+.day-btn.active{background:#a9c7d5;color:white}
+.day-btn.active span{color:white}
+.card{background:#fffefa;border-radius:19px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #6477800b}
+h2{font-size:17px;margin:0 0 14px}
+.tag{display:inline-block;background:#edf3f3;padding:6px 11px;border-radius:20px;font-size:11px;color:#78919b}
+.event{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #eeeae2}
+.event:last-child{border-bottom:0}
+.time{width:54px;flex-shrink:0;font-size:12px;color:#8da7b2;padding-top:3px}
+.event-content{flex:1}
+.event-content strong{font-size:14px}
+.event-content p{font-size:12px;color:#899596;margin:6px 0 0;line-height:1.6}
+.event input{accent-color:#91b6c5;width:17px;height:17px}
+.event.done strong{text-decoration:line-through;color:#aab3b1}
+.add-btn{width:100%;border:0;border-radius:14px;background:#dceaf1;color:#536f7b;padding:14px;font-size:14px;font-weight:bold}
+input,textarea{font:inherit}
+.field{width:100%;border:1px solid #e5e8e3;border-radius:11px;padding:11px;margin:7px 0 12px;background:#fffefa;color:#465963}
+label{font-size:12px;color:#78898d}
+.save{background:#91b6c5;color:white;border:0;border-radius:12px;padding:12px 20px;width:100%;font-weight:bold}
+.empty{text-align:center;color:#a0aaa7;padding:20px;font-size:13px}
+footer{text-align:center;font-size:11px;color:#a4aaa5;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="index.html">← 返回旅行首頁</a>
+<h1>每日旅行計畫 🗓️</h1>
+<div class="sub">FUKUOKA TRAVEL JOURNAL · 2027</div>
+</header>
+
+<main>
+<div class="days" id="days"></div>
+
+<section class="card">
+<h2 id="dayTitle">DAY 1</h2>
+<span class="tag" id="dayDate"></span>
+<p id="dayDescription" style="font-size:13px;color:#829397;line-height:1.7"></p>
+</section>
+
+<section class="card">
+<h2>♡ 今日行程</h2>
+<div id="events"></div>
+</section>
+
+<button class="add-btn" onclick="showForm()">＋ 新增行程</button>
+
+<section class="card" id="formCard" style="display:none;margin-top:15px">
+<h2>新增旅行安排 ✨</h2>
+<label>時間</label>
+<input class="field" id="newTime" type="time" value="12:00">
+<label>景點／活動名稱</label>
+<input class="field" id="newName" placeholder="例如：博多車站購物">
+<label>地址或備註</label>
+<textarea class="field" id="newNote" rows="2" placeholder="輸入地址、交通方式或備註"></textarea>
+<button class="save" onclick="addEvent()">儲存行程</button>
+</section>
+</main>
+
+<footer>TAKE IT SLOW, ENJOY FUKUOKA ♡</footer>
+
+<script>
+const plans=[
+{
+date:"01/17（日）",
+title:"抵達福岡・博多散步",
+desc:"旅行第一天！抵達福岡後先前往飯店寄放行李，再慢慢逛博多。",
+events:[
+["10:00","抵達福岡機場","CI0110 桃園出發"],
+["中午","前往博多","前往博多東急 STAY 周邊"],
+["15:00","飯店入住","博多東急 STAY"],
+["下午","博多站周邊購物","自由逛街、採買"]
+]},
+{
+date:"01/18（一）",
+title:"由布院一日遊",
+desc:"搭乘由布院之森，享受溫泉小鎮與美食。",
+events:[
+["上午","前往由布院","搭乘列車前往由布院"],
+["中午","由布院散步","美食、商店街、拍照"],
+["下午","由布院自由活動","依當天安排調整"],
+["17:17","由布院之森 #6","由布院 → 博多"]
+]},
+{
+date:"01/19（二）",
+title:"天神購物日",
+desc:"今天安排購物時間，慢慢逛服飾、美妝與喜歡的店。",
+events:[
+["上午","天神商圈","服飾與生活雜貨"],
+["下午","美妝採買","藥妝、彩妝、保養品"],
+["晚上","自由晚餐","依當天狀況安排"]
+]},
+{
+date:"01/20（三）",
+title:"中洲・川端通散步",
+desc:"走訪福岡市區，晚上可以感受屋台氣氛。",
+events:[
+["上午","川端通商店街","慢慢散步與購物"],
+["下午","中洲周邊","拍照、自由活動"],
+["晚上","福岡屋台","享受在地美食"]
+]},
+{
+date:"01/21（四）",
+title:"太宰府一日遊",
+desc:"安排太宰府散步，晚上回福岡享用燒肉。",
+events:[
+["上午","前往太宰府","交通方式待確認"],
+["中午","太宰府散步","參道美食與伴手禮"],
+["下午","返回福岡","自由活動"],
+["晚上","肉屋肉一燒肉","晚餐"]
+]},
+{
+date:"01/22（五）",
+title:"最後採買・回家",
+desc:"最後一天，整理行李後前往機場搭機返台。",
+events:[
+["上午","整理行李","11:00 前退房"],
+["下午","最後採買","依行李與時間安排"],
+["20:35","福岡機場出發","CI0117 福岡 → 桃園"],
+["22:20","抵達桃園","旅程結束 ♡"]
+]}
+];
+
+let currentDay=0;
+
+function renderDays(){
+document.getElementById("days").innerHTML=plans.map((p,i)=>`
+<button class="day-btn ${i===currentDay?'active':''}" onclick="selectDay(${i})">
+DAY ${i+1}<span>${p.date}</span>
+</button>`).join("");
+}
+
+function renderEvents(){
+const p=plans[currentDay];
+document.getElementById("dayTitle").textContent=`DAY ${currentDay+1}｜${p.title}`;
+document.getElementById("dayDate").textContent=p.date;
+document.getElementById("dayDescription").textContent=p.desc;
+document.getElementById("events").innerHTML=p.events.length?p.events.map((e,i)=>`
+<div class="event" id="event-${i}">
+<div class="time">${e[0]}</div>
+<div class="event-content">
+<strong>${escapeHTML(e[1])}</strong>
+<p>${escapeHTML(e[2])}</p>
+</div>
+<input type="checkbox" aria-label="完成行程" onchange="this.parentElement.classList.toggle('done',this.checked)">
+</div>`).join(""):'<div class="empty">還沒有行程，新增一個吧 ♡</div>';
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function selectDay(i){
+currentDay=i;
+renderDays();
+renderEvents();
+document.getElementById("formCard").style.display="none";
+}
+
+function showForm(){
+document.getElementById("formCard").style.display="block";
+document.getElementById("formCard").scrollIntoView({behavior:"smooth"});
+}
+
+function addEvent(){
+const time=document.getElementById("newTime").value;
+const name=document.getElementById("newName").value.trim();
+const note=document.getElementById("newNote").value.trim();
+if(!name){alert("請輸入景點或活動名稱！");return;}
+plans[currentDay].events.push([time||"未定",name,note||"尚無備註"]);
+renderEvents();
+document.getElementById("newName").value="";
+document.getElementById("newNote").value="";
+document.getElementById("formCard").style.display="none";
+}
+renderDays();
+renderEvents();
+</script>
+</body>
+</html>
