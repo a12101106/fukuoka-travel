@@ -376,8 +376,23 @@ if (diff > 0) {
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
   <script>
-  console.log("Supabase 載入狀態：", !!window.supabase);
-  console.log("Supabase Client：", typeof supabaseClient);
+  <script>
+  async function testSupabaseConnection() {
+    const { data, error } = await supabaseClient
+      .from("trips")
+      .select("id, name")
+      .limit(5);
+
+    if (error) {
+      console.error("Supabase 資料庫連線失敗：", error);
+    } else {
+      console.log("Supabase 資料庫連線成功！");
+      console.log("讀取到的旅程資料：", data);
+    }
+  }
+
+  testSupabaseConnection();
+</script>
 </script>
 </body>
 </html>
