@@ -373,10 +373,11 @@ if (diff > 0) {
   }
 }
 </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
-  <script>
-  <script>
+
+<script>
   async function testSupabaseConnection() {
     const { data, error } = await supabaseClient
       .from("trips")
@@ -393,6 +394,6 @@ if (diff > 0) {
 
   testSupabaseConnection();
 </script>
-</script>
+
 </body>
 </html>
