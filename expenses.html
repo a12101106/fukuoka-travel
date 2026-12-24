@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅行記帳｜福岡慢慢玩</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: #faf8f2;
+  color: #596b78;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 650px; margin: auto; }
+header { text-align: center; margin: 20px 0 28px; }
+header h1 { font-size: 25px; }
+header p { color: #9aa8ad; font-size: 14px; }
+.card {
+  background: #fff;
+  border: 1px solid #eee8dc;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.total {
+  background: #eaf2f5;
+  text-align: center;
+}
+.total small { color: #8195a0; }
+.amount { font-size: 32px; font-weight: bold; margin: 10px; }
+.progress {
+  height: 9px;
+  background: #dce5e8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#progressBar {
+  height: 100%;
+  width: 0;
+  background: #91b4c4;
+}
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: 1px solid #e5e0d7;
+  border-radius: 10px;
+  background: #fff;
+  color: #596b78;
+  font-size: 15px;
+}
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 13px;
+  background: #91b4c4;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+.add-btn { width: 100%; margin-top: 8px; }
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #eee;
+  padding: 13px 0;
+}
+.item:last-child { border-bottom: 0; }
+.item small { display: block; color: #9aa8ad; margin-top: 5px; }
+.delete {
+  background: #eee8df;
+  color: #8b8175;
+  padding: 8px 11px;
+  font-size: 12px;
+}
+.back {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: #7896a5;
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back" href="index.html">← 返回旅遊首頁</a>
+
+<header>
+<h1>💰 旅行記帳</h1>
+<p>把福岡旅程的每一筆花費記錄下來 ♡</p>
+</header>
+
+<div class="card total">
+<small>目前累積花費</small>
+<div class="amount" id="total">NT$0</div>
+<small>購物預算 NT$20,000</small>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="remaining">剩餘預算 NT$20,000</p>
+</div>
+
+<div class="card">
+<h3>✿ 新增一筆花費</h3>
+<input type="date" id="date">
+<input type="text" id="name" placeholder="花費項目，例如：拉麵">
+<input type="number" id="price" placeholder="金額（台幣）" min="1">
+<select id="category">
+<option>餐飲</option>
+<option>交通</option>
+<option>購物</option>
+<option>住宿</option>
+<option>門票</option>
+<option>其他</option>
+</select>
+<input type="text" id="person" placeholder="付款人（選填）">
+<button class="add-btn" onclick="addExpense()">＋ 新增紀錄</button>
+</div>
+
+<div class="card">
+<h3>♡ 花費紀錄</h3>
+<div id="list">目前還沒有紀錄</div>
+</div>
+
+</div>
+
+<script>
+let expenses = [];
+
+function money(n) {
+  return "NT$" + Number(n).toLocaleString("zh-TW");
+}
+
+function addExpense() {
+  const date = document.getElementById("date").value;
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const category = document.getElementById("category").value;
+  const person = document.getElementById("person").value.trim();
+
+  if (!name || !price || price <= 0) {
+    alert("請填寫花費項目和正確金額喔！");
+    return;
+  }
+
+  expenses.unshift({ date, name, price, category, person });
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("person").value = "";
+  render();
+}
+
+function deleteExpense(index) {
+  expenses.splice(index, 1);
+  render();
+}
+
+function render() {
+  const total = expenses.reduce((sum, item) => sum + item.price, 0);
+  const budget = 20000;
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("remaining").textContent =
+    "剩餘預算 " + money(budget - total);
+  document.getElementById("progressBar").style.width =
+    Math.min(total / budget * 100, 100) + "%";
+
+  const list = document.getElementById("list");
+
+  if (!expenses.length) {
+    list.textContent = "目前還沒有紀錄";
+    return;
+  }
+
+  list.innerHTML = expenses.map((item, index) => `
+    <div class="item">
+      <div>
+        <strong>${item.name}</strong>
+        <small>${item.date || "未填日期"} · ${item.category} · ${item.person || "未填付款人"}</small>
+        <strong>${money(item.price)}</strong>
+      </div>
+      <button class="delete" onclick="deleteExpense(${index})">刪除</button>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
