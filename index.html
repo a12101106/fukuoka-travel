@@ -436,5 +436,27 @@ document.addEventListener("DOMContentLoaded", () => {
   </button>
   <p id="auth-message"></p>
 </div>
+  <script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const authSection = document.getElementById("auth-section");
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error("登入狀態讀取失敗：", error);
+    return;
+  }
+
+  if (data.session) {
+    authSection.style.display = "none";
+
+    const loginInfo = document.createElement("p");
+    loginInfo.textContent = "已登入帳號：" + data.session.user.email;
+    loginInfo.style.textAlign = "center";
+
+    authSection.insertAdjacentElement("afterend", loginInfo);
+  }
+});
+</script>
 </body>
 </html>
