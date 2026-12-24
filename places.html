@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>景點收藏｜福岡慢慢玩</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 16px;
+  background: #faf8f2; color: #596b78;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 650px; margin: auto; }
+header { text-align: center; margin: 20px 0 28px; }
+header h1 { font-size: 25px; }
+header p { color: #9aa8ad; font-size: 14px; }
+.back { display: inline-block; margin-bottom: 15px; color: #7896a5; text-decoration: none; }
+.card {
+  background: white; border: 1px solid #eee8dc;
+  border-radius: 18px; padding: 20px; margin-bottom: 16px;
+}
+input, select, textarea {
+  width: 100%; padding: 13px; margin: 7px 0;
+  border: 1px solid #e5e0d7; border-radius: 10px;
+  background: white; color: #596b78; font-size: 15px;
+}
+textarea { min-height: 75px; resize: vertical; }
+button {
+  border: 0; border-radius: 12px; padding: 12px;
+  background: #91b4c4; color: white; font-size: 14px;
+}
+.add-btn { width: 100%; margin-top: 8px; }
+.item {
+  border-bottom: 1px solid #eee; padding: 15px 0;
+}
+.item:last-child { border-bottom: 0; }
+.item-top {
+  display: flex; justify-content: space-between;
+  align-items: center; gap: 10px;
+}
+.item small {
+  display: block; color: #9aa8ad; margin-top: 6px;
+}
+.item p { font-size: 14px; margin: 8px 0; }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+.visit { background: #eaf2f5; color: #596b78; }
+.delete { background: #eee8df; color: #8b8175; }
+.done { opacity: .6; }
+.done strong { text-decoration: line-through; }
+.filter {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px;
+}
+.filter button { background: #f0eee8; color: #71818b; }
+.filter button.active { background: #91b4c4; color: white; }
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← 返回旅遊首頁</a>
+
+<header>
+<h1>📍 福岡景點收藏</h1>
+<p>把想去的地方收藏起來，慢慢探索福岡 ♡</p>
+</header>
+
+<div class="card">
+<h3>✿ 新增收藏地點</h3>
+<input id="name" placeholder="地點名稱，例如：太宰府天滿宮">
+<input id="address" placeholder="地址或位置（選填）">
+<select id="category">
+<option>🍜 美食</option>
+<option>🛍️ 購物</option>
+<option>⛩️ 景點</option>
+<option>🎴 動漫／卡牌</option>
+<option>☕ 咖啡廳</option>
+<option>🎀 其他</option>
+</select>
+<textarea id="note" placeholder="備註、想去的原因……"></textarea>
+<button class="add-btn" onclick="addPlace()">＋ 加入收藏</button>
+</div>
+
+<div class="card">
+<h3>♡ 我的收藏</h3>
+<div class="filter" id="filters">
+<button class="active" onclick="setFilter('全部',this)">全部</button>
+<button onclick="setFilter('待去',this)">待去</button>
+<button onclick="setFilter('已去過',this)">已去過</button>
+</div>
+<div id="list">目前還沒有收藏地點</div>
+</div>
+</div>
+
+<script>
+let places = [];
+let currentFilter = "全部";
+
+function addPlace() {
+  const name = document.getElementById("name").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const category = document.getElementById("category").value;
+  const note = document.getElementById("note").value.trim();
+
+  if (!name) {
+    alert("請輸入地點名稱喔！");
+    return;
+  }
+
+  places.unshift({name,address,category,note,visited:false});
+  document.getElementById("name").value = "";
+  document.getElementById("address").value = "";
+  document.getElementById("note").value = "";
+  render();
+}
+
+function toggleVisited(index) {
+  places[index].visited = !places[index].visited;
+  render();
+}
+
+function deletePlace(index) {
+  places.splice(index,1);
+  render();
+}
+
+function setFilter(filter,button) {
+  currentFilter = filter;
+  document.querySelectorAll(".filter button").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  const filtered = places.map((p,i) => ({...p,index:i})).filter(p => {
+    if (currentFilter === "待去") return !p.visited;
+    if (currentFilter === "已去過") return p.visited;
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.textContent = "目前沒有符合條件的收藏 ♡";
+    return;
+  }
+
+  list.innerHTML = filtered.map(item => `
+    <div class="item ${item.visited ? "done" : ""}">
+      <div class="item-top">
+        <strong>${item.name}</strong>
+        <span>${item.visited ? "✓" : "♡"}</span>
+      </div>
+      <small>${item.category}</small>
+      ${item.address ? `<small>📍 ${item.address}</small>` : ""}
+      ${item.note ? `<p>${item.note}</p>` : ""}
+      <div class="actions">
+        <button class="visit" onclick="toggleVisited(${item.index})">
+          ${item.visited ? "改回待去" : "標記已去過"}
+        </button>
+        <button class="delete" onclick="deletePlace(${item.index})">刪除</button>
+      </div>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
