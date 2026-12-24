@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>購物清單｜福岡慢慢玩</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 16px;
+  background: #faf8f2; color: #596b78;
+  font-family: Arial, sans-serif;
+}
+.container { max-width: 650px; margin: auto; }
+header { text-align: center; margin: 20px 0 28px; }
+header h1 { font-size: 25px; }
+header p { color: #9aa8ad; font-size: 14px; }
+.card {
+  background: white; border: 1px solid #eee8dc;
+  border-radius: 18px; padding: 20px; margin-bottom: 16px;
+}
+.summary { background: #eaf2f5; text-align: center; }
+.amount { font-size: 30px; font-weight: bold; margin: 10px; }
+.progress { height: 9px; background: #dce5e8; border-radius: 20px; overflow: hidden; }
+#progressBar { height: 100%; width: 0; background: #91b4c4; }
+input, select {
+  width: 100%; padding: 13px; margin: 7px 0;
+  border: 1px solid #e5e0d7; border-radius: 10px;
+  background: white; color: #596b78; font-size: 15px;
+}
+button {
+  border: 0; border-radius: 12px; padding: 12px;
+  background: #91b4c4; color: white; font-size: 14px;
+}
+.add-btn { width: 100%; margin-top: 8px; }
+.back { display: inline-block; margin-bottom: 15px; color: #7896a5; text-decoration: none; }
+.item {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; border-bottom: 1px solid #eee; padding: 14px 0;
+}
+.item:last-child { border-bottom: 0; }
+.item small { display: block; color: #9aa8ad; margin-top: 5px; }
+.item label { font-size: 13px; }
+.delete { background: #eee8df; color: #8b8175; padding: 8px 10px; }
+.done { opacity: .55; }
+.done strong { text-decoration: line-through; }
+.status { accent-color: #91b4c4; }
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="index.html">← 返回旅遊首頁</a>
+
+<header>
+<h1>🛍️ 福岡購物清單</h1>
+<p>想買的東西先收藏，遇到喜歡的就帶回家 ♡</p>
+</header>
+
+<div class="card summary">
+<div>預計購物總額</div>
+<div class="amount" id="total">NT$0</div>
+<div>購物預算 NT$20,000</div>
+<div class="progress"><div id="progressBar"></div></div>
+<p id="remaining">剩餘預算 NT$20,000</p>
+<small id="bought">已購買 NT$0</small>
+</div>
+
+<div class="card">
+<h3>✿ 新增想買的商品</h3>
+<input id="name" placeholder="商品名稱">
+<select id="category">
+<option>美妝保養</option>
+<option>服飾配件</option>
+<option>動漫／卡牌</option>
+<option>伴手禮</option>
+<option>生活雜貨</option>
+<option>其他</option>
+</select>
+<input id="price" type="number" min="0" placeholder="預計價格（台幣）">
+<input id="shop" placeholder="想購買的店家（選填）">
+<button class="add-btn" onclick="addItem()">＋ 加入購物清單</button>
+</div>
+
+<div class="card">
+<h3>♡ 我的購物清單</h3>
+<div id="list">目前還沒有商品</div>
+</div>
+</div>
+
+<script>
+let items = [];
+
+function money(n) {
+  return "NT$" + Number(n).toLocaleString("zh-TW");
+}
+
+function addItem() {
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const category = document.getElementById("category").value;
+  const shop = document.getElementById("shop").value.trim();
+
+  if (!name || document.getElementById("price").value === "" || price < 0) {
+    alert("請填寫商品名稱和預計價格喔！");
+    return;
+  }
+
+  items.push({name, price, category, shop, bought:false});
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("shop").value = "";
+  render();
+}
+
+function toggleItem(index) {
+  items[index].bought = !items[index].bought;
+  render();
+}
+
+function deleteItem(index) {
+  items.splice(index, 1);
+  render();
+}
+
+function render() {
+  const total = items.reduce((s, i) => s + i.price, 0);
+  const bought = items.filter(i => i.bought).reduce((s, i) => s + i.price, 0);
+  const budget = 20000;
+
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("remaining").textContent = "剩餘預算 " + money(budget-total);
+  document.getElementById("bought").textContent = "已購買 " + money(bought);
+  document.getElementById("progressBar").style.width = Math.min(total/budget*100,100) + "%";
+
+  const list = document.getElementById("list");
+  if (!items.length) {
+    list.textContent = "目前還沒有商品";
+    return;
+  }
+
+  list.innerHTML = items.map((item,index) => `
+    <div class="item ${item.bought ? "done" : ""}">
+      <div>
+        <strong>${item.name}</strong>
+        <small>${item.category}${item.shop ? " · " + item.shop : ""}</small>
+        <strong>${money(item.price)}</strong>
+        <label>
+          <input class="status" type="checkbox" ${item.bought ? "checked" : ""}
+            onchange="toggleItem(${index})"> 已購買
+        </label>
+      </div>
+      <button class="delete" onclick="deleteItem(${index})">刪除</button>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
