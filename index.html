@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>福岡慢慢玩 🇯🇵</title>
+<style>
+:root {
+  --cream: #faf7f0;
+  --blue: #dceaf1;
+  --dark: #465963;
+  --muted: #8b989b;
+  --white: #fffefa;
+  --pink: #f3e3df;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--dark);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Noto Sans TC", sans-serif;
+}
+header {
+  padding: 30px 22px 24px;
+  background: var(--blue);
+  border-radius: 0 0 30px 30px;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #718994;
+}
+h1 {
+  font-size: 27px;
+  margin: 10px 0 6px;
+}
+.subtitle {
+  font-size: 13px;
+  color: #718994;
+}
+.container {
+  padding: 20px 17px 40px;
+  max-width: 650px;
+  margin: auto;
+}
+.card {
+  background: var(--white);
+  padding: 19px;
+  border-radius: 20px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 15px #6477800c;
+}
+.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.countdown {
+  background: #fffefa;
+  text-align: center;
+}
+.countdown small {
+  color: var(--muted);
+}
+.number {
+  font-size: 43px;
+  font-weight: 700;
+  color: #7b9aaa;
+  margin: 7px 0;
+}
+.date {
+  font-size: 13px;
+  color: var(--muted);
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.info {
+  background: #f5f7f5;
+  padding: 14px;
+  border-radius: 15px;
+}
+.info small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.info strong {
+  display: block;
+  font-size: 14px;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+.day {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eeeae2;
+}
+.day:last-child { border-bottom: none; }
+.day-num {
+  background: var(--blue);
+  border-radius: 12px;
+  width: 47px;
+  min-width: 47px;
+  height: 47px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.day-info strong { font-size: 14px; }
+.day-info small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 12px;
+}
+.note {
+  background: var(--pink);
+  padding: 16px;
+  border-radius: 15px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+footer {
+  text-align: center;
+  color: #a4a9a5;
+  font-size: 11px;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="eyebrow">MY LITTLE TRAVEL JOURNAL</div>
+  <h1>福岡慢慢玩 🇯🇵</h1>
+  <div class="subtitle">和喜歡的人，一起收集旅行回憶 ♡</div>
+</header>
+
+<main class="container">
+
+  <section class="card countdown">
+    <small>距離我們的福岡旅行還有</small>
+    <div class="number" id="countdown">--</div>
+    <div class="date">2027.01.17 — 2027.01.22</div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">✈️ 旅行小檔案</div>
+    <div class="info-grid">
+      <div class="info">
+        <small>TRIP</small>
+        <strong>6 天 5 夜</strong>
+      </div>
+      <div class="info">
+        <small>DESTINATION</small>
+        <strong>日本・福岡</strong>
+      </div>
+      <div class="info">
+        <small>DEPARTURE</small>
+        <strong>2027.01.17<br>桃園 → 福岡</strong>
+      </div>
+      <div class="info">
+        <small>RETURN</small>
+        <strong>2027.01.22<br>福岡 → 桃園</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">🛫 航班資訊</div>
+    <div class="info-grid">
+      <div class="info">
+        <small>去程・CI0110</small>
+        <strong>06:50 桃園<br>10:00 福岡</strong>
+      </div>
+      <div class="info">
+        <small>回程・CI0117</small>
+        <strong>20:35 福岡<br>22:20 桃園</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">🏨 住宿資訊</div>
+    <strong>博多東急 STAY</strong>
+    <p class="date">入住 01/17 ・ 退房 01/22</p>
+    <p class="date">Check-in 15:00 ・ Check-out 11:00</p>
+  </section>
+
+  <section class="card">
+    <div class="section-title">🗓️ 每日旅行計畫</div>
+
+    <div class="day">
+      <div class="day-num">DAY 1</div>
+      <div class="day-info">
+        <strong>01/17（日）抵達福岡</strong>
+        <small>福岡機場・博多站周邊購物</small>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-num">DAY 2</div>
+      <div class="day-info">
+        <strong>01/18（一）由布院一日遊</strong>
+        <small>搭乘由布院之森・溫泉小鎮散步</small>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-num">DAY 3</div>
+      <div class="day-info">
+        <strong>01/19（二）天神購物</strong>
+        <small>逛街・美妝・服飾</small>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-num">DAY 4</div>
+      <div class="day-info">
+        <strong>01/20（三）中洲慢慢逛</strong>
+        <small>川端通・中洲・屋台</small>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-num">DAY 5</div>
+      <div class="day-info">
+        <strong>01/21（四）太宰府</strong>
+        <small>太宰府散步・肉屋肉一燒肉</small>
+      </div>
+    </div>
+
+    <div class="day">
+      <div class="day-num">DAY 6</div>
+      <div class="day-info">
+        <strong>01/22（五）回家日</strong>
+        <small>最後採買・前往福岡機場</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="note">
+    ♡ 旅行小提醒<br>
+    不用趕行程，慢慢走、慢慢吃，把喜歡的回憶都帶回家。
+  </section>
+
+</main>
+
+<footer>
+  MADE WITH LOVE ♡ FUKUOKA 2027
+</footer>
+
+<script>
+const tripDate = new Date("2027-01-17T00:00:00+09:00");
+const today = new Date();
+const diff = Math.ceil(
+  (tripDate.getTime() - today.getTime()) / 86400000
+);
+
+const countdown = document.getElementById("countdown");
+
+if (diff > 0) {
+  countdown.textContent = diff;
+} else if (diff === 0) {
+  countdown.textContent = "出發！";
+} else {
+  countdown.textContent = "旅行中 ♡";
+}
+</script>
+</body>
+</html>
