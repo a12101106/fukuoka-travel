@@ -378,22 +378,50 @@ if (diff > 0) {
 <script src="supabase.js"></script>
 
 <script>
-  async function testSupabaseConnection() {
-    const { data, error } = await supabaseClient
-      .from("trips")
-      .select("id, name")
-      .limit(5);
+  const loginButton = document.getElementById("login-button");
+
+  loginButton.addEventListener("click", async () => {
+    const email = document.getElementById("login-email").value.trim();
+    const message = document.getElementById("auth-message");
+
+    if (!email) {
+      message.textContent = "請先輸入 Email 喔！";
+      return;
+    }
+
+    loginButton.disabled = true;
+    message.textContent = "正在寄送登入連結⋯⋯";
+
+    const { error } = await supabaseClient.auth.signInWithOtp({
+      email: email,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    loginButton.disabled = false;
 
     if (error) {
-      console.error("Supabase 資料庫連線失敗：", error);
+      message.textContent = "寄送失敗：" + error.message;
+      console.error(error);
     } else {
-      console.log("Supabase 資料庫連線成功！");
-      console.log("讀取到的旅程資料：", data);
+      message.textContent = "登入連結已寄出！請到 Email 收信 💌";
     }
-  }
-
-  testSupabaseConnection();
+  });
 </script>
-
+<div id="auth-section" style="max-width:420px;margin:30px auto;padding:24px;text-align:center;background:#f8f5ef;border-radius:18px;">
+  <h2>福岡慢慢玩 🇯🇵</h2>
+  <p>輸入 Email，收取專屬登入連結</p>
+  <input
+    id="login-email"
+    type="email"
+    placeholder="請輸入 Email"
+    style="width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #ddd;"
+  >
+  <button id="login-button" style="padding:12px 24px;border:0;border-radius:10px;background:#b9d5e5;">
+    發送登入連結
+  </button>
+  <p id="auth-message"></p>
+</div>
 </body>
 </html>
