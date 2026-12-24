@@ -422,46 +422,48 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 </script>
-  <script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const authSection = document.getElementById("auth-section");
 
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
     console.error("登入狀態讀取失敗：", error);
     return;
   }
-  if (data.session) {
-    authSection.style.display = "none";
 
-    const loginInfo = document.createElement("p");
-loginInfo.textContent = "已登入帳號：" + data.session.user.email;
-loginInfo.style.textAlign = "center";
-
-const logoutButton = document.createElement("button");
-logoutButton.textContent = "登出";
-logoutButton.style.display = "block";
-logoutButton.style.margin = "12px auto";
-logoutButton.style.padding = "10px 24px";
-logoutButton.style.borderRadius = "10px";
-logoutButton.style.border = "none";
-logoutButton.style.background = "#b9d5e5";
-
-logoutButton.addEventListener("click", async () => {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert("登出失敗：" + error.message);
-  } else {
-    location.reload();
+  if (!data.session) {
+    window.location.href = "login.html";
+    return;
   }
-});
 
-authSection.insertAdjacentElement("afterend", loginInfo);
-loginInfo.insertAdjacentElement("afterend", logoutButton);
-}
+  const loginInfo = document.createElement("p");
+  loginInfo.textContent = "已登入帳號：" + data.session.user.email;
+  loginInfo.style.textAlign = "center";
+
+  const logoutButton = document.createElement("button");
+  logoutButton.textContent = "登出";
+  logoutButton.style.display = "block";
+  logoutButton.style.margin = "12px auto";
+  logoutButton.style.padding = "10px 24px";
+  logoutButton.style.borderRadius = "10px";
+  logoutButton.style.border = "none";
+  logoutButton.style.background = "#b9d5e5";
+
+  logoutButton.addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert("登出失敗：" + error.message);
+    } else {
+      window.location.href = "login.html";
+    }
   });
+
+  document.body.prepend(logoutButton);
+  document.body.prepend(loginInfo);
+});
 </script>
+
 </body>
 </html>
