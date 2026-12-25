@@ -436,7 +436,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.location.href = "login.html";
     return;
   }
+  
+  // 從 Supabase 讀取旅程資料
+  const { data: trip, error: tripError } = await supabaseClient
+    .from("trips")
+    .select("name, start_date, end_date")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
+  if (tripError) {
+    console.error("旅程資料讀取失敗：", tripError);
+  } else if (trip) {
+    document.querySelector("header h1").textContent = trip.name;
+
+    document.querySelector(".date").textContent =
+      trip.start_date.replaceAll("-", ".") +
+      " — " +
+      trip.end_date.replaceAll("-", ".");
+  }
+  
   const loginInfo = document.createElement("p");
   loginInfo.textContent = "已登入帳號：" + data.session.user.email;
   loginInfo.style.textAlign = "center";
